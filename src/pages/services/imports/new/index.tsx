@@ -20,6 +20,7 @@ import { useOffice } from "@/hooks/use-office";
 import { useService } from "@/hooks/use-service";
 import { useUploadWindow } from "@/hooks/use-upload-window";
 import { IImport, IValidationError } from "@/service/types/Import";
+import { layoutColumns } from "@/service/types/Service";
 
 const MAX_SIZE_MB = 10;
 
@@ -138,7 +139,7 @@ export default function Page() {
               <CardTitle className="text-lg">Layout esperado da planilha</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              <LayoutSpecTable columns={service!.layout?.columns ?? []} />
+              <LayoutSpecTable columns={layoutColumns(service!, officeState.office)} />
               <p className="text-sm text-muted-foreground">
                 Envie uma única aba, com os cabeçalhos acima na primeira linha. Outras colunas
                 são ignoradas. Formato aceito: .xlsx.
@@ -179,9 +180,8 @@ export default function Page() {
                   Planilha aceita: {accepted.row_count} linha(s) serão enviadas ao robô.
                 </AlertTitle>
                 <AlertDescription>
-                  {accepted.validation_warnings!.length} linha(s) ficaram de fora porque o robô
-                  ainda não cumpre essas tarefas. Elas não precisam ser reenviadas; trate-as
-                  manualmente no e-Xyon.
+                  {accepted.validation_warnings!.length} linha(s) ficaram de fora. O motivo de
+                  cada uma está abaixo; elas não precisam ser reenviadas.
                 </AlertDescription>
               </Alert>
               <ValidationErrorsTable errors={accepted.validation_warnings!} variant="warning" />

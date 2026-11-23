@@ -64,6 +64,13 @@ export function panelHidden(service: IServiceDefinition, office?: string): IPane
   return (office ? panel.hiddenByOffice?.[office] : undefined) ?? panel.hidden ?? {};
 }
 
+/** Colunas da planilha para o escritório selecionado. */
+export function layoutColumns(service: IServiceDefinition, office?: string): ILayoutColumn[] {
+  const layout = service.layout;
+  if (!layout) return [];
+  return (office ? layout.byOffice?.[office] : undefined) ?? layout.columns;
+}
+
 export interface ILakeMeta {
   unit: { singular: string; plural: string };
   fields: IPanelField[];
@@ -93,7 +100,8 @@ export interface IServiceDefinition {
   /** Grupo em linguagem de negócio usado na página do cliente. */
   category: IServiceCategory;
   /** Presente quando o serviço recebe importação de planilhas. */
-  layout?: { columns: ILayoutColumn[] };
+  /** CLIENT: já o layout do escritório dele. ADMIN: o padrão + `byOffice`. */
+  layout?: { columns: ILayoutColumn[]; byOffice?: Record<string, ILayoutColumn[]> };
   /** Presente quando o serviço tem painel. */
   panel?: IPanelMeta;
   /** Presente quando o serviço tem lake de processos (PROJETO CITE-SE). */
