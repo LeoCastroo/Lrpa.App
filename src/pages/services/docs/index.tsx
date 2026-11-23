@@ -28,17 +28,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Docs({ service }: { service: IServiceDefinition }) {
+function Docs({ service, office }: { service: IServiceDefinition; office?: string }) {
   const [docs, setDocs] = useState<IRpaDoc | null>(null);
 
   useEffect(() => {
     api.panel
-      .getDocs(service.key)
+      .getDocs(service.key, office)
       .then((result) => setDocs(result.docs))
       .catch((error) =>
         toast.error(error?.response?.data?.message ?? "Erro ao carregar a documentação.")
       );
-  }, [service.key]);
+  }, [service.key, office]);
 
   if (!docs) {
     return (
@@ -167,6 +167,6 @@ function Docs({ service }: { service: IServiceDefinition }) {
 
 export default function Page() {
   return (
-    <ServicePage require="docs">{({ service }) => <Docs service={service} />}</ServicePage>
+    <ServicePage require="docs">{({ service, office }) => <Docs service={service} office={office} />}</ServicePage>
   );
 }

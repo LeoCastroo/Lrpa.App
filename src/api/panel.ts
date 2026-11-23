@@ -65,8 +65,8 @@ async function getOptions(
   return data;
 }
 
-async function getDocs(serviceKey: string): Promise<IServiceDocs> {
-  const { data } = await api.get(`/services/${serviceKey}/docs`);
+async function getDocs(serviceKey: string, office?: string): Promise<IServiceDocs> {
+  const { data } = await api.get(`/services/${serviceKey}/docs`, { params: { office } });
   return data;
 }
 
