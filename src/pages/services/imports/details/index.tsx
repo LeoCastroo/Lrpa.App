@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import api from "@/api";
+import { DeleteImportButton } from "@/components/imports/delete-import-button";
 import { ImportStatusBadge } from "@/components/imports/import-status-badge";
 import { ValidationErrorsTable } from "@/components/imports/validation-errors-table";
 import { OfficePicker } from "@/components/office-picker";
@@ -145,6 +146,12 @@ export default function Page() {
         </CardContent>
         <Separator />
         <div className="flex flex-wrap justify-end gap-2 px-6 py-4">
+          <DeleteImportButton
+            serviceKey={serviceKey!}
+            item={item}
+            office={officeState.office}
+            onDeleted={() => setItem({ ...item, status: "CANCELLED" })}
+          />
           <Button variant="outline" onClick={handleDownload} disabled={downloading}>
             <Download className="size-4" />
             {downloading ? "Baixando..." : "Baixar planilha enviada"}

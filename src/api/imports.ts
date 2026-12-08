@@ -48,4 +48,9 @@ async function getImportFile(serviceKey: string, id: string, office?: string): P
   return data;
 }
 
-export default { getImports, getImport, createImport, getImportFile };
+/** Exclui (cancela) um envio que ainda aguarda a consolidação. O arquivo fica no histórico. */
+async function cancelImport(serviceKey: string, id: string, office?: string): Promise<void> {
+  await api.delete(`/services/${serviceKey}/imports/${id}`, { params: { office } });
+}
+
+export default { getImports, getImport, createImport, getImportFile, cancelImport };

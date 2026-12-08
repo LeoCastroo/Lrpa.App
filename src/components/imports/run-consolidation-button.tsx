@@ -64,8 +64,8 @@ export function RunConsolidationButton({ serviceKey, office, onDone }: Props) {
           <DialogHeader>
             <DialogTitle>Consolidar agora?</DialogTitle>
             <DialogDescription>
-              A planilha aguardando consolidação deste serviço, neste escritório, é entregue ao
-              robô agora e substitui os dados que estavam na fila dele. Outros serviços e
+              Todas as planilhas aguardando consolidação deste serviço, neste escritório, são
+              somadas e entregues ao robô agora, substituindo os dados que estavam na fila dele. Outros serviços e
               escritórios não são afetados, e a consolidação das 18h continua valendo para o que
               ainda estiver pendente. Se o robô já estiver rodando, ele pode pegar a fila antiga.
             </DialogDescription>

@@ -27,6 +27,8 @@ export interface IImport {
   validation_errors?: IValidationError[] | null;
   /** Linhas aceitas que não vão para o robô. */
   validation_warnings?: IValidationError[] | null;
+  /** Só na resposta do envio: linhas idênticas a outra de um envio que ainda aguarda as 18h. */
+  duplicate_rows?: number;
 }
 
 export interface IImportListResponse {
@@ -34,5 +36,6 @@ export interface IImportListResponse {
   total: number;
   page: number;
   totalPages: number;
-  todays_import: IImport | null;
+  /** Envios válidos de hoje aguardando a consolidação (o próximo é somado a eles). */
+  todays_imports: IImport[];
 }

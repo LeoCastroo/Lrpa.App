@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import api from "@/api";
 import { LayoutSpecTable } from "@/components/imports/layout-spec-table";
-import { ReplacementAlert } from "@/components/imports/replacement-alert";
+import { TodaysImportsAlert } from "@/components/imports/todays-imports-alert";
 import { TemplateDownloadButton } from "@/components/imports/template-download-button";
 import { UploadWindowBanner } from "@/components/imports/upload-window-banner";
 import { ValidationErrorsTable } from "@/components/imports/validation-errors-table";
@@ -30,7 +30,7 @@ export default function Page() {
   const officeState = useOffice(service);
   const { isOpen: windowOpen } = useUploadWindow();
 
-  const [todaysImport, setTodaysImport] = useState<IImport | null>(null);
+  const [todaysImports, setTodaysImports] = useState<IImport[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,7 +45,7 @@ export default function Page() {
     if (!service || !serviceKey || !officeState.ready) return;
     api.imports
       .getImports({ serviceKey, office: officeState.office, page: 1, limit: 1, period: "today" })
-      .then((res) => setTodaysImport(res.todays_import))
+      .then((res) => setTodaysImports(res.todays_imports ?? []))
       .catch(() => {});
   }, [service, serviceKey, officeState.office, officeState.ready]);
 
@@ -77,7 +77,7 @@ export default function Page() {
     setAccepted(null);
     try {
       const created = await api.imports.createImport(serviceKey, file, officeState.office);
-      if (created.validation_warnings?.length) {
+      if (created.validation_warnings?.length || created.duplicate_rows) {
         setAccepted(created);
         setFile(null);
         return;
@@ -132,7 +132,7 @@ export default function Page() {
       ) : (
         <>
           <UploadWindowBanner />
-          <ReplacementAlert todaysImport={todaysImport} />
+          <TodaysImportsAlert todaysImports={todaysImports} />
 
           <Card>
             <CardHeader>
@@ -180,11 +180,17 @@ export default function Page() {
                   Planilha aceita: {accepted.row_count} linha(s) serão enviadas ao robô.
                 </AlertTitle>
                 <AlertDescription>
-                  {accepted.validation_warnings!.length} linha(s) ficaram de fora. O motivo de
-                  cada uma está abaixo; elas não precisam ser reenviadas.
+                  {accepted.validation_warnings?.length
+                    ? `${accepted.validation_warnings.length} linha(s) ficaram de fora. O motivo de cada uma está abaixo; elas não precisam ser reenviadas. `
+                    : ""}
+                  {accepted.duplicate_rows
+                    ? `${accepted.duplicate_rows} linha(s) são iguais a linhas de outra planilha que ainda aguarda o envio das 18h e serão enviadas ao robô de novo. Se foi engano, exclua o envio repetido em Importações.`
+                    : ""}
                 </AlertDescription>
               </Alert>
-              <ValidationErrorsTable errors={accepted.validation_warnings!} variant="warning" />
+              {accepted.validation_warnings && accepted.validation_warnings.length > 0 && (
+                <ValidationErrorsTable errors={accepted.validation_warnings} variant="warning" />
+              )}
             </>
           )}
 
