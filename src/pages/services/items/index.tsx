@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DataTable } from "@/components/ui/data-table";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -234,7 +235,35 @@ function Items({ service, office }: { service: IServiceDefinition; office?: stri
         // tanstack só habilita o clique-pra-ordenar em colunas com um jeito de ler o valor.
         accessorFn: (row) => row.values[field.key],
         enableSorting: true,
-        cell: ({ row }) => renderValue(field, row.original.values[field.key]),
+        cell: ({ row }) => {
+          const item = row.original;
+          const value = renderValue(field, item.values[field.key]);
+          if (service.key !== "BMG_MESSAGES_READ_BLS" || field.key !== "cod") return value;
+          return (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="link" className="h-auto p-0" title="Ver detalhes da mensagem">
+                  {String(item.values.cod || "Ver detalhes")}
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Detalhes da mensagem</DialogTitle>
+                  <DialogDescription>Dados da tentativa selecionada</DialogDescription>
+                </DialogHeader>
+                <dl className="grid gap-3 max-h-[65vh] overflow-y-auto">
+                  {panel.fields.map(f => (
+                    <div key={f.key}>
+                      <dt className="text-sm text-muted-foreground">{f.label}</dt>
+                      <dd className="break-words">{renderValue(f, item.values[f.key])}</dd>
+                    </div>
+                  ))}
+                  {item.message && <div><dt>Motivo</dt><dd className="break-words">{item.message}</dd></div>}
+                </dl>
+              </DialogContent>
+            </Dialog>
+          );
+        },
       }));
     cols.push(
       {
@@ -295,7 +324,7 @@ function Items({ service, office }: { service: IServiceDefinition; office?: stri
     }
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [panel, manualResolution, selected, failedIds, allFailedSelected, someFailedSelected]);
+  }, [service.key, panel, manualResolution, selected, failedIds, allFailedSelected, someFailedSelected]);
 
   const pagination: PaginationState = { pageIndex: page - 1, pageSize: PAGE_SIZE };
   const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {

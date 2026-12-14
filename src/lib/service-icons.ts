@@ -48,6 +48,7 @@ const iconByKey: Record<string, LucideIcon> = {
   BMG_UPDATES_BATCH: ListChecks,
   BMG_WORKFLOWS_BATCH: Workflow,
   BMG_MESSAGES_READ: MailCheck,
+  BMG_MESSAGES_READ_BLS: MailCheck,
   BMG_DOWNLOAD_DOCUMENTS: FileDown,
   BMG_REGISTER_LAW_SUIT: Scale,
   BMG_UPLOAD_DOCUMENTS: FileUp,

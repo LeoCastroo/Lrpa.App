@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from "react";
+import { Fragment, ReactNode, useEffect } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
@@ -157,6 +157,9 @@ export function ServicePage({
   if (isLoading) return <HubSkeleton />;
   if (notFound || !service) return <Navigate to="/" replace />;
 
+  if (service.key === "BMG_MESSAGES_READ_BLS" && officeState.isAdmin &&
+      officeState.office && officeState.office !== "BLS") return <Navigate to="/" replace />;
+
   const allowed = service.capabilities[require];
   if (!allowed) return <Navigate to={`/services/${service.key}${search}`} replace />;
 
@@ -171,7 +174,9 @@ export function ServicePage({
     <div className="container mx-auto py-2 flex flex-col gap-4">
       <HubHeader service={service} officeState={officeState} />
       {officeState.ready ? (
-        children({ service, office: officeState.office })
+        <Fragment key={JSON.stringify([service.key, officeState.office])}>
+          {children({ service, office: officeState.office })}
+        </Fragment>
       ) : (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
