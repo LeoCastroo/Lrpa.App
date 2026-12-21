@@ -90,6 +90,14 @@ export default function Page() {
       const data = error?.response?.data;
       if (error?.response?.status === 400 && Array.isArray(data?.errors)) {
         setErrors(data.errors);
+      } else if (error?.response?.status === 413 || (!error?.response && file.size > 1024 * 1024)) {
+        // Arquivo barrado no proxy antes de chegar à API. A resposta 413 vem sem CORS, então o
+        // navegador costuma entregar só um erro de rede (sem response) — daí o teste pelo tamanho.
+        toast.error(
+          `O servidor recusou o arquivo pelo tamanho (${(file.size / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB). Se houver linhas vazias formatadas abaixo dos dados, apague-as, salve e envie de novo.`
+        );
+      } else if (!error?.response) {
+        toast.error("Não foi possível falar com o servidor. Verifique a conexão e tente novamente.");
       } else if (error?.response?.status === 409) {
         toast.error(data?.message ?? "Envios permitidos somente das 08h às 18h.");
       } else {
