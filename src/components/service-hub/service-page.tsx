@@ -1,6 +1,7 @@
 import { Fragment, ReactNode, useEffect } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
+import { OnDemandButton, OnDemandStatusLine } from "@/components/service-hub/on-demand";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -12,6 +13,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOffice, OfficeState } from "@/hooks/use-office";
+import { useOnDemand } from "@/hooks/use-on-demand";
 import { useService } from "@/hooks/use-service";
 import { cn } from "@/lib/utils";
 import { IPanelHidden, IServiceCapabilities, IServiceDefinition, panelHidden } from "@/service/types/Service";
@@ -78,28 +80,38 @@ function HubHeader({ service, officeState }: { service: IServiceDefinition; offi
   const hidden = panelHidden(service, officeState.office);
   const tabs = TABS.filter((t) => t.visible(service, officeState.isAdmin, hidden));
   const suffix = carriedSearch(search);
+  const onDemand = useOnDemand(service, officeState);
 
   return (
     <>
       <PageHeader title={service.name} description={service.description} className="border-b-0 pb-0">
-        {officeState.isAdmin && (
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Escritório</span>
-            <Select value={officeState.office ?? ""} onValueChange={officeState.setOffice}>
-              <SelectTrigger className="w-56 bg-card">
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                {officeState.offices.map((o) => (
-                  <SelectItem key={o.rpa_code} value={o.rpa_code}>
-                    {o.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
+          {officeState.isAdmin && (
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Escritório</span>
+              <Select value={officeState.office ?? ""} onValueChange={officeState.setOffice}>
+                <SelectTrigger className="w-56 bg-card">
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent>
+                  {officeState.offices.map((o) => (
+                    <SelectItem key={o.rpa_code} value={o.rpa_code}>
+                      {o.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          <OnDemandButton
+            serviceName={service.name}
+            officeName={officeState.offices.find((o) => o.rpa_code === officeState.office)?.name}
+            onDemand={onDemand}
+          />
+        </div>
       </PageHeader>
+
+      <OnDemandStatusLine status={onDemand.status} />
 
       <nav className="flex gap-1 border-b overflow-x-auto">
         {tabs.map((tab) => {

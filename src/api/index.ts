@@ -9,6 +9,7 @@ import { default as credentials } from "./credentials";
 import { default as clients } from "./clients";
 import { default as feedback } from "./feedback";
 import { default as consolidation } from "./consolidation";
+import { default as onDemand } from "./on-demand";
 
 export interface Pagination {
   page: number;
@@ -29,4 +30,5 @@ export default {
   clients,
   feedback,
   consolidation,
+  onDemand,
 };
