@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { loginUser, saveTokens } from "@/service/authentication";
-import { useServicesStore, useUserStore } from "@/store";
+import { useOnDemandStore, useServicesStore, useUserStore } from "@/store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -47,6 +47,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 
       // (re)hidrata os serviços permitidos para esta sessão.
       useServicesStore.getState().clear();
+      useOnDemandStore.getState().clear();
       await useServicesStore.getState().fetch();
 
       await navigate("/");

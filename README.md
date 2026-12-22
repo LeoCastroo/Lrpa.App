@@ -33,6 +33,7 @@ src/
 │   ├── login-form.tsx    # login → /me → services.fetch()
 │   ├── nav-main/nav-user
 │   ├── imports/          # componentes de domínio (dropzone, layout, erros, banners)
+│   ├── service-hub/      # cabeçalho + abas do serviço; botão "Executar agora"
 │   └── ui/               # shadcn
 ├── hooks/                # use-service (guard), use-upload-window, use-theme
 ├── lib/                  # download (blob autenticado), import-status
@@ -55,3 +56,10 @@ abre um serviço, vê a lista de importações e cria uma nova enviando a planil
 A tela de nova importação mostra o layout esperado, o botão de download do
 modelo, avisa sobre a janela 08h–18h e sobre a substituição do envio do dia, e
 exibe os erros de validação por linha quando a planilha está fora do padrão.
+
+## Execução sob demanda ("Executar agora")
+
+O cabeçalho do serviço mostra o botão e a situação do robô quando `GET /services/:key/on-demand` responde
+`available: true` (`hooks/use-on-demand.ts`). Sem resposta, ou com a API ainda sem a rota, nada aparece. Com o robô na
+fila ou rodando, consulta de 15 em 15 s, só com a aba visível. Os textos de cada situação ficam em
+`lib/on-demand-text.ts`; os horários são comparados com o relógio do servidor, nunca com o do navegador.
