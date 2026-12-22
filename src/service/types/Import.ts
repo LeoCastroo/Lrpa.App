@@ -27,7 +27,7 @@ export interface IImport {
   validation_errors?: IValidationError[] | null;
   /** Linhas aceitas que não vão para o robô. */
   validation_warnings?: IValidationError[] | null;
-  /** Só na resposta do envio: linhas idênticas a outra de um envio que ainda aguarda as 18h. */
+  /** Só na resposta do envio: linhas idênticas a outra de um envio que ainda aguarda a consolidação. */
   duplicate_rows?: number;
 }
 

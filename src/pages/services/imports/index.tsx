@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import api from "@/api";
 import { RunConsolidationButton } from "@/components/imports/run-consolidation-button";
 import { UploadWindowBanner } from "@/components/imports/upload-window-banner";
+import { useUploadWindow } from "@/hooks/use-upload-window";
 import { ServicePage } from "@/components/service-hub/service-page";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
@@ -39,6 +40,7 @@ const PERIOD_OPTIONS = [
 function ImportList({ service, office }: { service: IServiceDefinition; office?: string }) {
   const navigate = useNavigate();
   const serviceKey = service.key;
+  const uploadWindow = useUploadWindow(service, office);
 
   const [imports, setImports] = useState<IImport[]>([]);
   const [pageCount, setPageCount] = useState(0);
@@ -100,6 +102,7 @@ function ImportList({ service, office }: { service: IServiceDefinition; office?:
           <RunConsolidationButton
             serviceKey={serviceKey}
             office={office}
+            closesAt={uploadWindow.closesAtLabel}
             onDone={() => setReloadKey((k) => k + 1)}
           />
           <Button
@@ -113,7 +116,7 @@ function ImportList({ service, office }: { service: IServiceDefinition; office?:
         </div>
       </div>
 
-      <UploadWindowBanner compact />
+      <UploadWindowBanner uploadWindow={uploadWindow} compact />
 
       <div className="flex flex-wrap gap-2">
         <Select

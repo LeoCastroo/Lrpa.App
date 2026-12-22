@@ -64,6 +64,22 @@ export function panelHidden(service: IServiceDefinition, office?: string): IPane
   return (office ? panel.hiddenByOffice?.[office] : undefined) ?? panel.hidden ?? {};
 }
 
+export interface IUploadWindow {
+  /** "08:00" */
+  start: string;
+  /** "18:00" */
+  end: string;
+}
+
+/** Janela de envio do escritório em uso (padrão enquanto a API não informa: 08h às 18h). */
+export function uploadWindowFor(service?: IServiceDefinition, office?: string): IUploadWindow {
+  const window = service?.uploadWindow;
+  return (
+    (office ? window?.byOffice?.[office] : undefined) ??
+    window ?? { start: "08:00", end: "18:00" }
+  );
+}
+
 /** Colunas da planilha para o escritório selecionado. */
 export function layoutColumns(service: IServiceDefinition, office?: string): ILayoutColumn[] {
   const layout = service.layout;
@@ -102,6 +118,8 @@ export interface IServiceDefinition {
   /** Presente quando o serviço recebe importação de planilhas. */
   /** CLIENT: já o layout do escritório dele. ADMIN: o padrão + `byOffice`. */
   layout?: { columns: ILayoutColumn[]; byOffice?: Record<string, ILayoutColumn[]> };
+  /** CLIENT: a janela de envio do escritório dele. ADMIN: a padrão + `byOffice`. */
+  uploadWindow?: IUploadWindow & { byOffice?: Record<string, IUploadWindow> };
   /** Presente quando o serviço tem painel. */
   panel?: IPanelMeta;
   /** Presente quando o serviço tem lake de processos (PROJETO CITE-SE). */

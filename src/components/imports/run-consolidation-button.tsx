@@ -17,15 +17,17 @@ interface Props {
   serviceKey: string;
   /** rpa_code do escritório selecionado (o ADMIN sempre escolhe um). */
   office?: string;
+  /** Hora da consolidação automática, ex.: "18h". */
+  closesAt: string;
   /** Chamado depois que a consolidação entregou algo, para a lista recarregar. */
   onDone?: () => void;
 }
 
 /**
  * Só ADMIN. Entrega ao RPA, a qualquer hora, as planilhas aguardando consolidação deste serviço
- * neste escritório. Não consome a consolidação das 18h: o que sobrar continua indo nela.
+ * neste escritório. Não consome a consolidação do dia: o que sobrar continua indo nela.
  */
-export function RunConsolidationButton({ serviceKey, office, onDone }: Props) {
+export function RunConsolidationButton({ serviceKey, office, closesAt, onDone }: Props) {
   const isAdmin = useUserStore((s) => s.user.role) === "ADMIN";
   const [open, setOpen] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -66,7 +68,7 @@ export function RunConsolidationButton({ serviceKey, office, onDone }: Props) {
             <DialogDescription>
               Todas as planilhas aguardando consolidação deste serviço, neste escritório, são
               somadas e entregues ao robô agora, substituindo os dados que estavam na fila dele. Outros serviços e
-              escritórios não são afetados, e a consolidação das 18h continua valendo para o que
+              escritórios não são afetados, e a consolidação das {closesAt} continua valendo para o que
               ainda estiver pendente. Se o robô já estiver rodando, ele pode pegar a fila antiga.
             </DialogDescription>
           </DialogHeader>

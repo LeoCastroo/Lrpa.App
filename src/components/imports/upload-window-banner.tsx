@@ -1,9 +1,14 @@
 import { Clock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useUploadWindow } from "@/hooks/use-upload-window";
+import { UploadWindow } from "@/hooks/use-upload-window";
 
-export function UploadWindowBanner({ compact = false }: { compact?: boolean }) {
-  const { isOpen, opensAt, closesAt, isAdminBypass } = useUploadWindow();
+interface Props {
+  uploadWindow: UploadWindow;
+  compact?: boolean;
+}
+
+export function UploadWindowBanner({ uploadWindow, compact = false }: Props) {
+  const { isOpen, opensAt, closesAt, isAdminBypass } = uploadWindow;
 
   if (isAdminBypass) {
     return (

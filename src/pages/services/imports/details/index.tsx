@@ -40,7 +40,7 @@ export default function Page() {
   const { id } = useParams();
   const { serviceKey, service, isLoading: serviceLoading, notFound } = useService();
   const officeState = useOffice(service);
-  const { isOpen: windowOpen } = useUploadWindow();
+  const { isOpen: windowOpen } = useUploadWindow(service, officeState.office);
 
   const [item, setItem] = useState<IImport | null>(null);
   const [isLoading, setIsLoading] = useState(true);

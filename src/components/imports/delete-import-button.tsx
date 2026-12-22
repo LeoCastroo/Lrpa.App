@@ -20,7 +20,7 @@ interface Props {
   onDeleted: () => void;
 }
 
-/** Só para envio que ainda aguarda a consolidação (RECEIVED). Depois das 18h não há como retirar. */
+/** Só para envio que ainda aguarda a consolidação (RECEIVED). Depois dela não há como retirar. */
 export function DeleteImportButton({ serviceKey, item, office, onDeleted }: Props) {
   const [open, setOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);

@@ -28,7 +28,8 @@ export default function Page() {
   const navigate = useNavigate();
   const { serviceKey, service, isLoading: serviceLoading, notFound } = useService();
   const officeState = useOffice(service);
-  const { isOpen: windowOpen } = useUploadWindow();
+  const uploadWindow = useUploadWindow(service, officeState.office);
+  const { isOpen: windowOpen, opensAt, closesAt, closesAtLabel } = uploadWindow;
 
   const [todaysImports, setTodaysImports] = useState<IImport[]>([]);
   const [file, setFile] = useState<File | null>(null);
@@ -83,7 +84,7 @@ export default function Page() {
         return;
       }
       toast.success(
-        `Planilha aceita: ${created.row_count} linha(s) conferida(s). Ela será consolidada e enviada ao RPA às 18h.`
+        `Planilha aceita: ${created.row_count} linha(s) conferida(s). Ela será consolidada e enviada ao RPA às ${closesAtLabel}.`
       );
       navigate(`/services/${serviceKey}/imports${officeState.office ? `?office=${officeState.office}` : ""}`);
     } catch (error: any) {
@@ -99,7 +100,7 @@ export default function Page() {
       } else if (!error?.response) {
         toast.error("Não foi possível falar com o servidor. Verifique a conexão e tente novamente.");
       } else if (error?.response?.status === 409) {
-        toast.error(data?.message ?? "Envios permitidos somente das 08h às 18h.");
+        toast.error(data?.message ?? `Envios permitidos somente das ${opensAt} às ${closesAt}.`);
       } else {
         toast.error(data?.message ?? "Erro ao enviar a planilha. Tente novamente.");
       }
@@ -139,8 +140,8 @@ export default function Page() {
         </Card>
       ) : (
         <>
-          <UploadWindowBanner />
-          <TodaysImportsAlert todaysImports={todaysImports} />
+          <UploadWindowBanner uploadWindow={uploadWindow} />
+          <TodaysImportsAlert todaysImports={todaysImports} closesAt={closesAtLabel} />
 
           <Card>
             <CardHeader>
@@ -192,7 +193,7 @@ export default function Page() {
                     ? `${accepted.validation_warnings.length} linha(s) ficaram de fora. O motivo de cada uma está abaixo; elas não precisam ser reenviadas. `
                     : ""}
                   {accepted.duplicate_rows
-                    ? `${accepted.duplicate_rows} linha(s) são iguais a linhas de outra planilha que ainda aguarda o envio das 18h e serão enviadas ao robô de novo. Se foi engano, exclua o envio repetido em Importações.`
+                    ? `${accepted.duplicate_rows} linha(s) são iguais a linhas de outra planilha que ainda aguarda o envio das ${closesAtLabel} e serão enviadas ao robô de novo. Se foi engano, exclua o envio repetido em Importações.`
                     : ""}
                 </AlertDescription>
               </Alert>
